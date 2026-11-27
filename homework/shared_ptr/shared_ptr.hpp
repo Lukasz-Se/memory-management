@@ -54,7 +54,8 @@ inline shared_ptr<T>::shared_ptr(T *ptr)
 {
     m_ptr = ptr;
     m_controlBlock = new controlBlock;
-    m_controlBlock->m_shared_refs_count++;
+    if (ptr)
+        m_controlBlock->m_shared_refs_count++;
 }
 
 template <typename T>
