@@ -38,6 +38,11 @@ private:
     T *m_ptr = nullptr;
     controlBlock *m_controlBlock = nullptr;
 
+    shared_ptr(T *ptr, controlBlock *controlBlock) noexcept
+        : m_ptr(ptr), m_controlBlock(controlBlock)
+    {
+    }
+
     void Release();
 
     friend class weak_ptr<T>;
