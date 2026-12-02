@@ -115,11 +115,8 @@ inline void weak_ptr<T>::Release()
     {
         if (m_controlBlock->m_weak_refs_count)
             m_controlBlock->m_weak_refs_count--;
-        if (m_controlBlock->m_weak_refs_count == 0 && m_controlBlock->m_shared_refs_count == 0 && expired())
-        {
-            delete m_ptr;
+        if (m_controlBlock->m_weak_refs_count == 0 && m_controlBlock->m_shared_refs_count == 0)
             delete m_controlBlock;
-        }
     }
 }
 

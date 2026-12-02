@@ -178,7 +178,6 @@ inline void shared_ptr<T>::Release()
             delete m_controlBlock;
             m_controlBlock = nullptr;
         }
-        
     }
 }
 
