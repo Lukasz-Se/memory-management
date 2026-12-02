@@ -1,8 +1,6 @@
 #pragma once
 #include "shared_ptr.hpp"
 
-#include <iostream>
-
 namespace my
 {
 template <typename T>
@@ -56,7 +54,7 @@ inline long weak_ptr<T>::use_count() const noexcept
 template <typename T>
 inline shared_ptr<T> weak_ptr<T>::lock() const noexcept
 {
-    if (m_controlBlock)
+    if (m_controlBlock && !expired())
     {
         m_controlBlock->m_shared_refs_count++;
         shared_ptr<T> output(m_ptr, m_controlBlock);
@@ -79,9 +77,9 @@ template <typename T>
 inline bool weak_ptr<T>::expired() const noexcept
 {
     if (use_count())
-        return true;
+        return false;
 
-    return false;
+    return true;
 }
 
 template <typename T>
@@ -117,11 +115,10 @@ inline void weak_ptr<T>::Release()
     {
         if (m_controlBlock->m_weak_refs_count)
             m_controlBlock->m_weak_refs_count--;
-        if (m_controlBlock->m_weak_refs_count <= 0)
+        if (m_controlBlock->m_weak_refs_count == 0 && m_controlBlock->m_shared_refs_count == 0 && expired())
         {
+            delete m_ptr;
             delete m_controlBlock;
-            if (m_controlBlock->m_shared_refs_count == 0 && m_ptr)
-                delete m_ptr;
         }
     }
 }

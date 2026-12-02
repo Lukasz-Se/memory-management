@@ -38,8 +38,8 @@ private:
     T *m_ptr = nullptr;
     controlBlock *m_controlBlock = nullptr;
 
-    shared_ptr(T *ptr, controlBlock *controlBlock) noexcept
-        : m_ptr(ptr), m_controlBlock(controlBlock)
+    shared_ptr(T *ptr, controlBlock *input_controlBlock) noexcept
+        : m_ptr(ptr), m_controlBlock(input_controlBlock)
     {
     }
 
@@ -167,14 +167,19 @@ inline void shared_ptr<T>::Release()
         if (m_controlBlock->m_shared_refs_count > 0)
             m_controlBlock->m_shared_refs_count--;
 
-        if (m_controlBlock->m_shared_refs_count == 0 && m_ptr)
+        // if (m_controlBlock->m_shared_refs_count == 0 && m_ptr)
+        //{
+        //     delete m_ptr;
+        //     m_ptr = nullptr;
+        // }
+
+        if (m_controlBlock->m_shared_refs_count == 0 && m_controlBlock->m_weak_refs_count == 0 && m_ptr)
         {
             delete m_ptr;
             m_ptr = nullptr;
-        }
-
-        if (m_controlBlock->m_shared_refs_count == 0 && m_controlBlock->m_weak_refs_count == 0)
             delete m_controlBlock;
+            m_controlBlock = nullptr;
+        }
     }
 }
 
