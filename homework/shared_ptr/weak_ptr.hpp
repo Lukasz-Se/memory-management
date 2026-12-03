@@ -137,6 +137,7 @@ inline weak_ptr<T> &weak_ptr<T>::operator=(weak_ptr<T> &&other) noexcept
         this->Release();
         std::swap(this->m_ptr, other.m_ptr);
         std::swap(this->m_controlBlock, other.m_controlBlock);
+        other.m_controlBlock = new shared_ptr<T>::controlBlock;
     }
 
     return *this;
