@@ -1,5 +1,6 @@
 #pragma once
 #include "shared_ptr.hpp"
+#include <utility>
 
 namespace my
 {
@@ -8,7 +9,9 @@ class weak_ptr
 {
 public:
     weak_ptr();
-    explicit weak_ptr(shared_ptr<T> &ptr);
+    weak_ptr(shared_ptr<T> &ptr);
+    weak_ptr(weak_ptr<T> &ptr);
+    weak_ptr(weak_ptr<T> &&ptr);
     ~weak_ptr();
     long use_count() const noexcept;
     shared_ptr<T> lock() const noexcept;
@@ -16,7 +19,8 @@ public:
     bool expired() const noexcept;
 
     weak_ptr<T> &operator=(const shared_ptr<T> &other) noexcept;
-    weak_ptr<T> &operator=(shared_ptr<T> &&other) noexcept;
+    weak_ptr<T> &operator=(const weak_ptr<T> &other) noexcept;
+    weak_ptr<T> &operator=(weak_ptr<T> &&other) noexcept;
 
 private:
     T *m_ptr = nullptr;
@@ -37,6 +41,23 @@ inline weak_ptr<T>::weak_ptr(shared_ptr<T> &ptr)
     m_ptr = ptr.m_ptr;
     m_controlBlock = ptr.m_controlBlock;
     m_controlBlock->m_weak_refs_count++;
+}
+
+template <typename T>
+inline weak_ptr<T>::weak_ptr(weak_ptr<T> &ptr)
+{
+    Release();
+
+    m_ptr = ptr.m_ptr;
+    m_controlBlock = ptr.m_controlBlock;
+}
+
+template <typename T>
+inline weak_ptr<T>::weak_ptr(weak_ptr<T> &&ptr)
+{
+    m_controlBlock = new shared_ptr<T>::controlBlock;
+    std::swap(m_ptr, ptr.m_ptr);
+    std::swap(m_controlBlock, ptr.m_controlBlock);
 }
 
 template <typename T>
@@ -96,7 +117,20 @@ inline weak_ptr<T> &weak_ptr<T>::operator=(const shared_ptr<T> &other) noexcept
 }
 
 template <typename T>
-inline weak_ptr<T> &weak_ptr<T>::operator=(shared_ptr<T> &&other) noexcept
+inline weak_ptr<T> &weak_ptr<T>::operator=(const weak_ptr<T> &other) noexcept
+{
+    if (this->m_ptr != other.m_ptr)
+    {
+        this->Release();
+        this->m_ptr = other.m_ptr;
+        this->m_controlBlock = other.m_controlBlock;
+        this->m_controlBlock->m_weak_refs_count++;
+    }
+    return *this;
+}
+
+template <typename T>
+inline weak_ptr<T> &weak_ptr<T>::operator=(weak_ptr<T> &&other) noexcept
 {
     if (this->m_ptr != other.m_ptr)
     {

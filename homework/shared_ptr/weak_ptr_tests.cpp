@@ -24,6 +24,19 @@ TEST(WeakPtr_Contructor, GivenWeakPtrFromSharedPtr_WhenConstructed_ThenUseCountI
     EXPECT_EQ(initial_usecount, final_usecount);
 }
 
+TEST(WeakPtr_MoveContructor, GivenWeakPtrFromSharedPtr_WhenMovedToANotherWeakPtr_ThenExpiredShouldReturnTrue)
+{
+    int *raw_ptr = new int(10);
+    my::shared_ptr<int> sp1(raw_ptr);
+    my::weak_ptr<int> cut(sp1);
+    my::weak_ptr<int> destination_wp(std::move(cut));
+
+    EXPECT_EQ(destination_wp.use_count(), 1);
+    EXPECT_NE(destination_wp.lock().get(), nullptr);
+    EXPECT_EQ(cut.lock().get(), nullptr);
+    EXPECT_TRUE(cut.expired());
+}
+
 TEST(WeakPtr_Lock, GivenWeakPtrFromSharedPtr_WhenLock_ThenUseCountReturn_2)
 {
     int *raw_ptr = new int(10);
